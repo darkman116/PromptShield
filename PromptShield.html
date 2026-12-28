@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dVzkC4hjMpjMhnuhnta8asmFBSHdTk7U6Fc2Ki0C+r8=' 'sha256-ao1AqId3WIKSVM+QXljtDtELqCQslQlVRm8Vmnbt3rY='; style-src 'sha256-muhXTuujdiArMX8IxGQM2MMtio7B3b10pFzT9i9i3Io='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>PromptShield · Local privacy workspace</title>
+  <style>*{box-sizing:border-box}
+:root{--blue:#2e52de;--ink:#152441;--muted:#5d6c83;--line:#e0e5ef;--mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;font:15px "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#f5f7fc}
+body,h1,h2,p{margin:0}
+body{min-height:100vh;background:linear-gradient(180deg,#eef2fc,transparent 380px)}
+[hidden]{display:none!important}
+button,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:550;padding:0}
+button:disabled{cursor:default;opacity:.52}
+button:focus-visible,select:focus-visible,.text:focus-visible{outline:3px solid #7998ff;outline-offset:-3px}
+i,svg{display:inline-flex;flex-shrink:0;width:18px;height:18px;vertical-align:middle}
+.wrap{width:min(1140px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.top,.brand,nav,.bar,h2,.base,.actions,.intro,.live,.select,footer,.row,.category,.quiet{display:flex;align-items:center}
+.top{height:76px;gap:64px}
+.brand{font-size:22px;letter-spacing:-.85px;font-weight:730;gap:10px}
+.brand svg{width:31px;height:36px}
+nav{gap:28px;height:100%}
+nav button{height:100%;border-bottom:3px solid transparent;padding:3px 4px 0;color:var(--muted);font-size:14px}
+nav [aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
+.quiet{font-size:13px;color:var(--muted);padding:7px;gap:6px}
+.quiet i,.quiet svg{width:16px;height:16px}
+.quiet:hover,nav button:hover{color:var(--blue)}
+#privacy{margin-left:auto;gap:9px;color:#25685c}
+.pulse{display:inline-block;width:7px;height:7px;background:#0da27a;border-radius:50%;box-shadow:0 0 0 4px #e4f7f1}
+.intro,.bar,.base{justify-content:space-between;gap:10px}
+.intro{margin:36px 0 24px}
+h1{font-size:32px;line-height:1.25;letter-spacing:-1.15px;font-weight:680}
+p{line-height:1.55;color:var(--muted);margin-top:7px}
+.actions{gap:10px}
+.btn,select{height:40px;border:1px solid #d3dbe9;border-radius:9px;background:white;box-shadow:0 2px 3px #182c5007;font-size:14px;font-weight:570;padding:0 15px}
+.btn:hover,select:hover{background:#f8faff;border-color:#a8b9eb}
+.select{position:relative}
+select{appearance:none;padding:0 34px 0 40px;width:158px}
+.select i{position:absolute;left:14px;pointer-events:none}
+.select i:last-child{left:auto;right:11px}
+.editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;position:relative}
+.card{background:white;border:1px solid #dbe1ed;border-radius:16px;box-shadow:0 4px 12px #23386d05,0 1px 2px #23386d05;overflow:hidden}
+.bar{height:60px;padding:0 23px;border-bottom:1px solid var(--line)}
+h2{font-size:16px;letter-spacing:-.3px;gap:10px;font-weight:650}
+h2 i,h2 svg{width:20px;height:20px}
+h2 i{color:#52617c}
+#clear{margin-right:-6px}
+.editor{height:clamp(236px,29vh,350px);position:relative}
+.text{font:15px/1.8 var(--mono);letter-spacing:0;white-space:pre-wrap;word-break:normal;overflow-wrap:break-word;tab-size:4;padding:19px 23px;overflow:auto;width:100%;height:100%;border:0;position:absolute;inset:0;scrollbar-gutter:stable;resize:none;background:none}
+#draft{caret-color:var(--blue);outline:none}
+.original:focus-within{border-color:#7998ff}
+#underlay,#underlay mark{color:transparent;pointer-events:none}
+#underlay::-webkit-scrollbar{visibility:hidden}
+mark{background:#ffedc6;border-radius:4px;color:inherit}
+mark[data-rank="3"]{background:#ffdadf}
+mark[data-rank="1"]{background:#d9edff}
+#preview mark,.tag{color:#294cc5;background:#e7edff;border-radius:4px}
+#preview mark{box-shadow:0 1px #e7edff,0 -1px #e7edff}
+#preview:empty:before{content:"Your preview will appear here…";color:#76859d}
+.preview{border-color:#c2cffb}
+.preview .bar{background:#f7f9ff}
+.preview h2 i,.preview h2{color:#2445bb}
+.live{gap:7px;font-size:12px;color:#167159;font-weight:600}
+.live .pulse{box-shadow:none}
+.transfer{display:grid;place-items:center;position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);height:38px;width:38px;border-radius:50%;color:var(--blue);background:white;border:1px solid #d4dcf0;box-shadow:0 3px 8px #1c345818}
+.base{min-height:66px;padding:10px 22px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+#length{margin-left:auto;font-variant-numeric:tabular-nums}
+.example{background:#eef1f7;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:560;color:#53617b}
+.primary{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 2px 4px #18357f24}
+.primary:hover{background:#1e41c7;border-color:#1e41c7}
+.report{margin-top:24px}
+#count{font-size:13px;border-radius:7px;background:#edf1f8;color:#495874;padding:3px 8px}
+.badge,#risk{font-size:12px;font-weight:600;border-radius:20px;padding:5px 10px;display:inline-flex;gap:6px;align-items:center;width:fit-content;white-space:nowrap}
+[data-rank="0"]{background:#e1f7ed;color:#146a54}
+[data-rank="1"]{background:#e5f2ff;color:#185896}
+[data-rank="2"]{background:#fff1d5;color:#945408}
+[data-rank="3"]{background:#ffe9ec;color:#b1223d}
+.badge:before,#risk:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+#risk:empty{display:none}
+.row{padding:14px 23px;gap:18px;font-size:14px;border-bottom:1px solid #edf0f6}
+.row:last-child{border-bottom:0}
+.category{gap:12px;font-weight:600;width:185px;flex-shrink:0}
+.category i{background:#f1f4fa;border-radius:8px;color:#506487;width:32px;height:32px;align-items:center;justify-content:center}
+.reason{flex:1;color:var(--muted);font-size:13.5px}
+.tag{font:13px var(--mono);padding:4px 7px}
+@media(min-width:901px){.report .row:has(.jump){display:grid;grid-template-columns:185px 1fr 135px 97px 30px;justify-items:start}}
+.jump{color:#62708b;border-radius:6px;padding:6px}
+.jump:hover{background:#e9efff;color:var(--blue)}
+.empty,.note{color:var(--muted);text-align:center;padding:28px}
+#more{margin:10px auto}
+footer{padding:24px 0 36px;justify-content:center;gap:8px;font-size:13px;color:var(--muted)}
+footer i,footer svg{width:15px;height:15px}
+dialog{width:min(440px,92%);border:0;padding:26px;border-radius:18px;box-shadow:0 20px 80px #12224750;color:var(--ink)}
+dialog::backdrop{background:#15244460;backdrop-filter:blur(3px)}
+dialog h2{font-size:21px}
+dialog p{font-size:14px;margin-top:14px}
+dialog textarea{margin-top:16px;width:100%;height:130px;resize:vertical;border-radius:8px;border:1px solid #afbedb;padding:12px}
+dialog .actions{margin-top:22px;justify-content:flex-end}
+#error{color:#b1223d}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);border-radius:10px;background:#132444;color:white;padding:13px 22px;z-index:3;box-shadow:0 6px 22px #192f5530;text-align:center}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.metrics .card{padding:24px;color:var(--muted)}
+strong{display:block;font-size:36px;color:var(--ink);margin-top:8px}
+progress{width:100%;flex:1;accent-color:var(--blue)}
+@media(max-width:900px){
+ .top{gap:20px}nav{gap:12px}.reason{flex-basis:100%;order:5}.row{flex-wrap:wrap;gap:8px}.category{margin-right:auto}
+ .base{padding:10px 14px}.intro{flex-wrap:wrap}.text{font-size:14px;padding:16px}
+}
+@media(max-width:740px){
+ .top{height:auto;flex-wrap:wrap;gap:0;padding-top:14px}.brand{font-size:20px}nav{width:100%;height:52px;order:3;gap:18px}
+ .intro{margin:22px 0 16px;gap:16px}h1{font-size:27px}.actions{gap:8px}.btn{padding:0 12px}
+ .editors{grid-template-columns:1fr;gap:16px}.editor{height:214px}.transfer{display:none}.bar{height:54px;padding:0 14px}.row{padding:14px}
+ .category{width:auto;font-size:13px;gap:6px}.category i{display:none}.tag{font-size:11px}.reason{font-size:13px}
+ .metrics{gap:8px}.metrics .card{padding:12px;font-size:12px}strong{font-size:28px}
+ footer{display:block;line-height:1.65;text-align:center}footer i{margin-right:4px}
+}
+</style>
+</head>
+<body>
+  <header><div class="wrap top">
+    <div class="brand"><svg viewBox="0 0 36 40" aria-hidden="true"><path fill="#3156e7" d="M18 0 35 6v12q0 13-17 22Q1 31 1 18V6Z"/><path fill="white" d="M8 12 18 8l10 4v5L18 13 8 17zm0 8 10-4 10 4-2 5-8-4-8 4zm6 7 4-2 4 2-4 4z"/></svg>PromptShield</div>
+    <nav><button id="review" aria-pressed="true"><i data-icon="panels"></i>Workspace</button><button id="stats" aria-pressed="false"><i data-icon="chart"></i>Session report</button></nav>
+    <button id="privacy" class="quiet"><span class="pulse"></span>On device<i data-icon="info"></i></button>
+  </div></header>
+  <main class="wrap">
+    <section id="workspace">
+      <div class="intro">
+        <div><h1>Prompt review</h1><p>Check sensitive details before sharing with AI.</p></div>
+        <div class="actions">
+          <button id="terms" class="btn"><i data-icon="sliders"></i><span>Private terms</span></button>
+          <div class="select"><i data-icon="file"></i><select aria-label="Load a synthetic example" id="samples">
+            <option value="" disabled selected>Try example</option><option value="support">Support ticket</option><option value="debug">Debug log</option><option value="identity">KYC review</option>
+            <option value="documents">ID documents</option><option value="banking">Bank details</option><option value="clean">Clean draft</option>
+          </select><i data-icon="down"></i></div>
+        </div>
+      </div>
+      <div class="editors">
+        <article class="card original">
+          <div class="bar"><h2><i data-icon="edit"></i>Original prompt</h2><button class="quiet" id="clear"><i data-icon="trash"></i>Clear</button></div>
+          <div class="editor">
+            <div id="underlay" class="text" aria-hidden="true"></div>
+            <textarea id="draft" class="text" placeholder="Paste or type a prompt here…" aria-label="Original prompt" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" translate="no"></textarea>
+          </div>
+          <div class="base"><span id="sampleFlag" class="example">Synthetic example</span><span id="length"></span></div>
+        </article>
+        <span class="transfer"><i data-icon="arrow"></i></span>
+        <article class="card preview">
+          <div class="bar"><h2><i data-icon="shield"></i>Redacted preview</h2><span class="live"><span class="pulse"></span>Live</span></div>
+          <div class="editor"><div id="preview" class="text" tabindex="0" role="region" aria-label="Redacted preview" translate="no"></div></div>
+          <div class="base"><span id="masked"></span><button id="copy" class="btn primary"><i data-icon="copy"></i><span>Copy redacted</span></button></div>
+        </article>
+      </div>
+      <article class="card report">
+        <div class="bar"><h2><i data-icon="scan"></i>Findings <span id="count"></span></h2><span id="risk" aria-live="polite"></span></div>
+        <div id="findings"></div>
+        <button id="more" class="quiet" hidden>Show more</button>
+      </article>
+    </section>
+    <section id="session" hidden>
+      <div class="intro"><div><h1>Session report</h1><p>Counts successful copies in this workspace, including examples.</p></div><button class="btn" id="reset">Reset counters</button></div>
+      <div class="metrics">
+        <article class="card">Prompts copied<strong id="copies">0</strong></article>
+        <article class="card">Values masked<strong id="values">0</strong></article>
+        <article class="card">Critical matches<strong id="critical">0</strong></article>
+      </div>
+      <article class="card report"><div class="bar"><h2><i data-icon="chart"></i>Matches by category</h2></div><div id="bars"></div></article>
+      <p class="note">This tab keeps aggregate counts in memory. Reloading it clears the counters and private terms.</p>
+    </section>
+    <footer><i data-icon="lock"></i>Local processing only <span>·</span> Pattern checks can miss sensitive details. Review the output before sharing.</footer>
+  </main>
+  <dialog id="settings">
+    <h2>Private terms</h2><p>Add project names or other phrases to mask. Use one per line, up to 20. Matching ignores case and includes partial words.</p>
+    <textarea id="phrases" aria-label="Private terms" placeholder="Project Juniper" autocomplete="off" spellcheck="false" translate="no"></textarea>
+    <p id="error" role="alert"></p><p>Applies only to this workspace tab until reload.</p>
+    <div class="actions"><button class="btn cancel">Cancel</button><button class="btn primary" id="save">Apply terms</button></div>
+  </dialog>
+  <dialog id="about">
+    <h2>What stays on this device?</h2>
+    <p>This workspace scans text locally. It has no server, analytics service or saved prompt history. Copying puts the preview on your system clipboard, which may sync across devices.</p>
+    <p>Draft here first. A chat site can read anything typed directly into its editor, even before you press Send. The optional extension warning covers only recognized editors and actions.</p>
+    <p>Keep labels like “Passport”, “DL”, “Voter ID” and “Birth certificate no.” next to the number. Labels help the scanner recognize unusual formats. Try the ID documents and Bank details examples.</p>
+    <p>Risk reflects the most severe match. These patterns cannot verify identities or guarantee that the result is anonymous. Files and images are outside this scan.</p>
+    <div class="actions"><button class="btn primary cancel">Got it</button></div>
+  </dialog>
+  <dialog id="replace"><h2>Replace your draft?</h2><p>The current text will be cleared from the editor.</p><div class="actions"><button class="btn cancel">Keep draft</button><button class="btn primary" id="confirm">Replace</button></div></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script>/* Local text classifier shared by the workspace, browser guard and tests. */
+(() => {
+  'use strict';
+  const limit = 50000;
+  const levels = ['None', 'Moderate', 'High', 'Critical'];
+  const rules = {
+    PASSWORD: ['Password', 3, 'A value follows a password or passphrase label.'],
+    SECRET: ['Access secret', 3, 'A key, token or authorization label precedes this value.'],
+    KEY: ['API key', 3, 'A long value has a recognized developer key prefix.'],
+    PRIVATE: ['Private key block', 3, 'A private key header starts a block of sensitive text.'],
+    PAN: ['PAN', 2, 'Five letters, four digits and a final letter match the Indian PAN format.'],
+    AADHAAR: ['Possible Aadhaar', 2, 'A 12-digit sequence resembles an Aadhaar number. Identity is unverified.'],
+    PASSPORT: ['Passport number', 2, 'A passport label or number pattern suggests a travel document.'],
+    DL: ['Driving licence', 2, 'A licence label or number pattern suggests a driving licence.'],
+    VOTER_ID: ['Voter ID', 2, 'A voter ID label or EPIC number pattern suggests a voter record.'],
+    BIRTH_CERT: ['Birth certificate', 2, 'This value follows a birth certificate or birth registration label.'],
+    DOB: ['Date of birth', 2, 'This date follows a date of birth label.'],
+    RATION: ['Ration card', 2, 'A ration card number can identify a household.'],
+    ABHA: ['ABHA number', 2, 'This identifier is labelled as a health account number.'],
+    UAN: ['UAN', 2, 'This identifier is labelled as a provident fund account number.'],
+    EMPLOYEE: ['Employee ID', 2, 'This value follows an employee ID label.'],
+    STUDENT: ['Student ID', 2, 'This value follows a student ID or roll number label.'],
+    VEHICLE: ['Vehicle number', 2, 'This registration number can identify a vehicle.'],
+    POLICY: ['Insurance policy', 2, 'This value follows an insurance policy number label.'],
+    GSTIN: ['GSTIN', 2, 'A GST label or number pattern suggests a tax registration.'],
+    ACCOUNT: ['Bank account', 2, 'This value follows a bank account label.'],
+    IFSC: ['IFSC', 1, 'An IFSC can identify a bank branch.'],
+    UPI: ['UPI ID', 2, 'A payment address follows a UPI or VPA label.'],
+    OTP: ['One-time code', 3, 'A one-time password can grant access to an account.'],
+    CARD: ['Payment card', 2, 'A 13–19 digit sequence passes the Luhn checksum.'],
+    PHONE: ['Indian mobile', 1, 'Ten digits match an Indian mobile number pattern.'],
+    EMAIL: ['Email address', 1, 'An address can identify a person or account.'],
+    CUSTOM: ['Private term', 2, 'This matches a phrase on your local list.']
+  };
+  // Match just the value, keeping field names and punctuation in the preview.
+  // Never cross lines or consume a following word as part of a numeric group.
+  const documentCode = /(?:[a-z]{1,5}[ \t]+(?=\d))?[a-z0-9]+(?:[./_-][a-z0-9]+|[ \t]+\d[a-z0-9]*)*/;
+  const fields = [
+    ['PASSPORT', /passport/],
+    ['DL', /(?:d\.?l\.?|driv(?:ing|er(?:'s|s)?)[ \t_-]*licen[cs]e)/],
+    ['VOTER_ID', /(?:voter(?:'s)?(?:[ \t_-]*id)?(?:[ \t_-]*card)?|epic)/],
+    ['BIRTH_CERT', /birth[ \t_-]*(?:cert(?:ificate)?\.?(?:[ \t_-]*reg(?:istration)?\.?)?|reg(?:istration)?\.?)/],
+    ['RATION', /ration[ \t_-]*card/],
+    ['ABHA', /(?:abha|ayushman[ \t_-]*bharat[ \t_-]*health[ \t_-]*account)/],
+    ['UAN', /(?:uan|universal[ \t_-]*account[ \t_-]*number)/],
+    ['EMPLOYEE', /emp(?:loyee)?[ \t_-]*(?:id|code|no\.?|number)/],
+    ['STUDENT', /(?:student[ \t_-]*id|roll[ \t_-]*(?:no\.?|number))/],
+    ['POLICY', /(?:insurance[ \t_-]*policy|policy[ \t_-]*(?:number|no\.?))/],
+    ['GSTIN', /gst(?:in|[ \t_-]*id)?/],
+    ['ACCOUNT', /(?:bank[ \t_-]*(?:account|a\/c|acct)|(?:account|a\/c|acct)[ \t_-]*(?:number|no\.?|#))/],
+    ['IFSC', /ifsc(?:[ \t_-]*code)?/, /[a-z]{4}0[a-z0-9]{6}\b/],
+    ['VEHICLE', /(?:vehicle(?:[ \t_-]*(?:registration|reg\.?))?|registration[ \t_-]*plate|rc)/,
+      /[a-z]{2}[ -]?\d{1,2}[ -]?[a-z]{0,3}[ -]?\d{1,4}\b/],
+    ['DOB', /(?:dob|date[ \t_-]*of[ \t_-]*birth|birth[ \t_-]*date)/,
+      /(?:\d{1,4}[-./ ](?:\d{1,2}|[a-z]{3,9})[-./ ]\d{2,4}|[a-z]{3,9} \d{1,2},? \d{4})\b/],
+    ['UPI', /(?:upi|vpa|virtual[ \t_-]*payment[ \t_-]*address)/, /[a-z0-9._+-]+@[a-z0-9][a-z0-9.-]*\b/],
+    ['OTP', /(?:otp|one[ \t_-]*time[ \t_-]*(?:password|code))/, /\d{4,8}\b/]
+  ].map(([type, name, value = documentCode]) => {
+    // Accept plain text, key=value and quoted JSON fields, including "No." and "#".
+    const suffix = /(?:[ \t_-]*(?:number|num|no\.?|id))?(?!\w)["']?[ \t]*(?:is\b[ \t]*)?(?:(?::-?|[=#-])[ \t]*)?["']?/;
+    const pattern = new RegExp('\\b' + name.source + suffix.source + '(' + value.source + ')', 'gi');
+    return {type, pattern, needsDigit: value === documentCode};
+  });
+  function luhn(digits) {
+    let sum = 0;
+    for (let i = digits.length - 1; i >= 0; --i) {
+      let n = Number(digits[i]);
+      if ((digits.length - i) % 2 === 0) n *= 2;
+      sum += n > 9 ? n - 9 : n;
+    }
+    return sum % 10 === 0;
+  }
+  function scan(text, terms = []) {
+    if (typeof text !== 'string' || text.length > limit) throw new RangeError('Review up to 50,000 characters at once.');
+    const candidates = [];
+    function add(type, start, end) {
+      const [label, rank, reason] = rules[type];
+      candidates.push({ type, start, end, label, rank, reason, severity: levels[rank] });
+    }
+    function find(type, pattern) {
+      for (const m of text.matchAll(pattern)) add(type, m.index, m.index + m[0].length);
+    }
+    find('PRIVATE', /-----BEGIN (?:[A-Z0-9]+ ){0,3}PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z0-9]+ ){0,3}PRIVATE KEY-----|$)/g);
+    // Quoted assignments can contain spaces and escaped quotes.
+    const assigned = /\b(password|passwd|pwd|passphrase|api[_ -]?key|access[_ -]?token|client[_ -]?secret|secret|token|authorization|auth[_ -]?token)["']?[ \t]*(?:[:=]|\bis\b)[ \t]*(?:bearer[ \t]+|basic[ \t]+)?("(?:\\.|[^"\\\r\n])*(?:"|$)|'(?:\\.|[^'\\\r\n])*(?:'|$)|[^\s,;"']+)/gim;
+    for (const m of text.matchAll(assigned)) {
+      const raw = m[2], quoted = /^["']/.test(raw);
+      const value = quoted ? raw.slice(1, raw.length > 1 && raw.at(-1) === raw[0] ? -1 : undefined) : raw;
+      if (!value || /^\[(?:PASSWORD|SECRET|KEY|PRIVATE)_\d+\]$/.test(value)) continue;
+      const start = m.index + m[0].length - raw.length + Number(quoted);
+      add(/^p/i.test(m[1]) ? 'PASSWORD' : 'SECRET', start, start + value.length);
+    }
+    find('KEY', /\b(?:sk-(?:proj-)?|gh[pousr]_|github_pat_|AIza|AKIA)[a-zA-Z0-9_-]{16,}/g);
+    // Prefer an explicit field over an equally severe shape match, e.g. a
+    // 12-digit bank account that also resembles an Aadhaar number.
+    const references = new Map();
+    for (const {type, pattern, needsDigit} of fields) {
+      for (const match of text.matchAll(pattern)) {
+        const value = match[1];
+        if (needsDigit) {
+          if (!/\d/.test(value)) continue;
+          // Allow "MH 12 ..." and "Passport: ab 123456", but leave
+          // prose such as "I applied for a passport in 2025" alone.
+          const prefix = match[0].slice(0, -value.length);
+          if (/^[a-z]+[ \t]/i.test(value) && !/^[A-Z]+[ \t]/.test(value)
+            && !/(?:[:#=-]|\b(?:number|no\.?|is|id))[ \t]*["']?$/i.test(prefix)) continue;
+          if (value.length >= 6 && !/\s/.test(value)) references.set(value, type);
+        }
+        const end = match.index + match[0].length;
+        add(type, end - value.length, end);
+      }
+    }
+    // A later mention may omit the field name. Match exact, whole codes in
+    // a single pass rather than rescanning the draft once per identifier.
+    if (references.size) {
+      for (const m of text.matchAll(/\b[a-z0-9]+(?:[./_-][a-z0-9]+)*\b/gi)) {
+        const type = references.get(m[0]);
+        if (type) add(type, m.index, m.index + m[0].length);
+      }
+    }
+    find('PASSPORT', /\b[a-z]\d{7}\b/gi);
+    find('DL', /\b[a-z]{2}[ -]?\d{2}[ -]?(?:19|20)\d{2}[ -]?\d{7}\b/gi);
+    find('VOTER_ID', /\b[a-z]{3}\d{7}\b/gi);
+    find('GSTIN', /\b\d{2}[a-z]{5}\d{4}[a-z][a-z0-9]z[a-z0-9]\b/gi);
+    find('IFSC', /\b[a-z]{4}0[a-z0-9]{6}\b/gi);
+    find('EMAIL', /(?<![\w.+%-])[\w.+%-]{1,64}@(?:[a-z0-9-]{1,63}\.){1,12}[a-z]{2,63}\b/gi);
+    find('PAN', /\b[A-Z]{5}\d{4}[A-Z]\b/gi);
+    find('AADHAAR', /(?<!\d)[2-9]\d{3}[ -]?\d{4}[ -]?\d{4}(?!\d)/g);
+    find('PHONE', /(?<![\d+])(?:(?:\+?91|0)[ -]?)?[6-9](?:\d{4}[ -]?\d{5}|\d{2}[ -]\d{3}[ -]\d{4})(?!\d)/g);
+    for (const m of text.matchAll(/(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/g)) {
+      const digits = m[0].replace(/\D/g, '');
+      if (!/^(\d)\1+$/.test(digits) && luhn(digits)) add('CARD', m.index, m.index + m[0].length);
+    }
+    for (const term of new Set(terms.map(t => t.trim()).filter(Boolean))) {
+      if (term.length < 3 || term.length > 80) throw new RangeError('Use 3–80 characters per private term.');
+      const escaped = term.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
+      find('CUSTOM', new RegExp(escaped, 'giu'));
+    }
+    // Mask the entire union of overlaps, retaining the strongest explanation.
+    candidates.sort((a,b) => a.start - b.start || b.rank - a.rank || b.end - a.end);
+    const hits = [];
+    for (const item of candidates) {
+      const prev = hits.at(-1);
+      if (!prev || item.start >= prev.end) hits.push(item);
+      else {
+        const start = prev.start, end = Math.max(prev.end, item.end);
+        if (item.rank > prev.rank) Object.assign(prev, item);
+        Object.assign(prev, {start, end});
+      }
+    }
+    const ids = new Map(), counters = {}, used = new Set(text.match(/\[[A-Z_]+_\d+\]/g) || []);
+    let cursor = 0, delta = 0, rank = 0;
+    const chunks = [];
+    for (const hit of hits) {
+      const {type, start, end} = hit;
+      const key = type + ':' + text.slice(start, end);
+      if (!ids.has(key)) {
+        let tag;
+        do {
+          counters[type] = (counters[type] || 0) + 1;
+          tag = '[' + type + '_' + counters[type] + ']';
+        } while (used.has(tag));
+        ids.set(key, tag);
+      }
+      hit.tag = ids.get(key);
+      hit.outStart = start + delta;
+      hit.outEnd = hit.outStart + hit.tag.length;
+      delta = hit.outEnd - end;
+      chunks.push(text.slice(cursor, start), hit.tag);
+      cursor = end;
+      rank = Math.max(rank, hit.rank);
+    }
+    chunks.push(text.slice(cursor));
+    return {hits, output: chunks.join(''), rank, severity: levels[rank], unique: ids.size};
+  }
+  const engine = Object.freeze({scan, limit});
+  if (typeof module !== 'undefined' && module.exports) module.exports = engine;
+  else globalThis.PromptShield = engine;
+})();
+</script>
+  <script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const draft = $('draft');
+  const icons = {
+    panels:'M3 4h18v16H3zM12 4v16',
+    chart:'M4 19v-7m7 7V4m7 15V9',
+    info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v5m0-9v.3',
+    sliders:'M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zm6 10h4v4h-4z',
+    file:'M5 2h10l4 4v16H5zM14 2v6h5M9 12h6m-6 4h5',
+    down:'m6 9 6 6 6-6',
+    edit:'M12 4H4v16h16v-8M10 14l1-4 8-8 3 3-8 8z',
+    trash:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7',
+    arrow:'M4 12h16m-6-6 6 6-6 6',
+    shield:'M12 2 3 5v6q0 7 9 11 9-4 9-11V5zM8 12l3 3 5-6',
+    copy:'M9 9h12v12H9zM15 6V3H3v12h3',
+    scan:'M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5M3 12h18',
+    lock:'M5 10h14v11H5zM8 10V7a4 4 0 018 0v3m-4 5v2',
+    mail:'M2 5h20v14H2zM2 6l10 7 10-7',
+    card:'M2 5h20v14H2zM2 10h20M6 15h3',
+    phone:'M6 2h12v20H6zM11 18h2',
+    id:'M2 5h20v14H2zM6 14q2-3 4 0m-2-4v.3M14 10h4m-4 4h3',
+    locate:'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM12 1v5m0 12v5M1 12h5m12 0h5M12 12h.1'
+  };
+  function el(name, cls, text) {
+    const node = document.createElement(name);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function draw(node, name) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', icons[name]);
+    for (const [attr, value] of Object.entries({viewBox:'0 0 24 24', fill:'none', stroke:'currentColor',
+      'stroke-linecap':'round','stroke-linejoin':'round','stroke-width':'1.8','aria-hidden':'true'})) svg.setAttribute(attr,value);
+    svg.append(path);
+    node.append(svg);
+    return node;
+  }
+  document.querySelectorAll('[data-icon]').forEach(n => draw(n, n.dataset.icon));
+  const examples = {
+    support:'Draft a reply to this support ticket.\n\nEmail: priya@example.com\nPAN: ABCDE1234F\nPassword: Demo_Only!42\n\nSend the update to priya@example.com.',
+    debug:'Explain the error in this mock server log:\n\nPOST /v1/tasks 403 Forbidden\nAuthorization: Bearer demo_only_access_value\nowner=dev@example.org\n\nSuggest a fix without repeating credentials.',
+    identity:'Summarize this synthetic KYC request.\n\nPAN: ABCDE1234F\nAadhaar: 2345 6789 0123\nMobile: +91 90000 00000\nCard: 4111 1111 1111 1111',
+    documents:'Check this sample application for missing fields.\n\nPassport: P1234567\nDriving licence: MH-12-2020-0123456\nVoter ID: XYZ1234567\nBirth certificate no.: BC/2001/004321\nDate of birth: 15 March 2001',
+    banking:'Summarize this sample payment request.\n\nBank account: 1234 5678 9012\nIFSC: DEMO0001234\nUPI ID: sample.user@demo\nGSTIN: 27ABCDE1234F1Z5',
+    clean:'Explain how browser extensions work in three short paragraphs for a beginner.'
+  };
+  let terms = [], result, sample = '', pending, hideTimer, visible = 8;
+  const counters = {copies:0, values:0, critical:0, categories:new Map()};
+  function toast(message) {
+    clearTimeout(hideTimer);
+    $('toast').textContent = message;
+    $('toast').hidden = false;
+    hideTimer = setTimeout(() => $('toast').hidden = true, 3000);
+  }
+  function renderText(node, text, preview) {
+    const frag = document.createDocumentFragment();
+    let pos = 0;
+    for (const hit of result.hits) {
+      const start = preview ? hit.outStart : hit.start;
+      const end = preview ? hit.outEnd : hit.end;
+      const mark = el('mark', '', text.slice(start,end));
+      if (!preview) mark.dataset.rank = hit.rank;
+      frag.append(text.slice(pos,start), mark);
+      pos = end;
+    }
+    frag.append(text.slice(pos) + (!preview && text.endsWith('\n') ? '\n' : ''));
+    node.replaceChildren(frag);
+  }
+  function sync() {
+    $('underlay').scrollTop = draft.scrollTop;
+    $('underlay').scrollLeft = draft.scrollLeft;
+  }
+  function findings() {
+    const rows = $('findings');
+    rows.replaceChildren();
+    const hits = result.hits;
+    const iconByType = {EMAIL:'mail', PHONE:'phone', CARD:'card', ACCOUNT:'card', IFSC:'card',
+      UPI:'card', BIRTH_CERT:'file', POLICY:'file', CUSTOM:'sliders'};
+    for (const [index, hit] of hits.slice(0, visible).entries()) {
+      const row = el('div','row');
+      const cat = el('div','category');
+      cat.append(draw(el('i'),iconByType[hit.type] || (hit.rank === 3 ? 'lock' : 'id')), hit.label);
+      const badge = el('span','badge',hit.severity);
+      badge.dataset.rank = hit.rank;
+      const jump = draw(el('button','jump'),'locate');
+      jump.title = 'Locate ' + hit.tag + ' in the draft';
+      jump.setAttribute('aria-label', jump.title);
+      jump.onclick = () => {
+        draft.focus();
+        draft.setSelectionRange(hit.start, hit.end);
+        draft.scrollTop = $('underlay').querySelectorAll('mark')[index].offsetTop - draft.clientHeight/2;
+        sync();
+      };
+      row.append(cat, el('div','reason',hit.reason), el('span','tag',hit.tag), badge, jump);
+      rows.append(row);
+    }
+    $('more').hidden = visible >= hits.length;
+    if (!hits.length) rows.append(el('div','empty',!result.output ? 'Type a prompt or try an example to see matches here.' :
+      'No patterns matched. Check for names, addresses and other details the rules may miss.'));
+  }
+  function update() {
+    const text = draft.value;
+    visible = 8;
+    $('sampleFlag').hidden = !sample;
+    $('length').textContent = text.length.toLocaleString('en-US') + ' characters';
+    $('clear').disabled = !text;
+    $('preview').replaceChildren();
+    $('underlay').replaceChildren();
+    $('risk').textContent = '';
+    $('copy').disabled = true;
+    $('masked').textContent = '';
+    $('count').textContent = '0';
+    if (text.length > PromptShield.limit) {
+      result = null;
+      $('more').hidden = true;
+      $('findings').replaceChildren(el('div','empty','Draft too long. Split it into sections under 50,000 characters to scan.'));
+      $('masked').textContent = 'Limit exceeded';
+      return;
+    }
+    result = PromptShield.scan(text, terms);
+    renderText($('underlay'),text,false);
+    renderText($('preview'),result.output,true);
+    sync();
+    const count = result.hits.length;
+    $('copy').disabled = !text.trim();
+    $('copy').querySelector('span').textContent = count ? 'Copy redacted' : 'Copy text';
+    $('masked').textContent = count + (count === 1 ? ' match masked' : ' matches masked');
+    $('count').textContent = count;
+    $('risk').textContent = !text.trim() ? '' : count ? result.severity + ' risk' : 'No matches';
+    $('risk').dataset.rank = result.rank;
+    findings();
+  }
+  function load(key) {
+    sample = key;
+    draft.value = examples[key] || '';
+    draft.scrollTop = $('preview').scrollTop = 0;
+    update();
+  }
+  function requestChange(key) {
+    if (!draft.value || sample) return load(key);
+    pending = key;
+    $('confirm').textContent = key ? 'Replace' : 'Clear';
+    $('replace').showModal();
+  }
+  $('confirm').onclick = () => { $('replace').close(); load(pending); };
+  $('samples').onchange = e => { requestChange(e.target.value); e.target.value = ''; };
+  $('clear').onclick = () => {requestChange(''); if (!draft.value) draft.focus();};
+  $('more').onclick = () => {visible += 20; findings();};
+  draft.oninput = () => {sample = ''; update();};
+  draft.onscroll = sync;
+  $('terms').onclick = () => {
+    $('phrases').value = terms.join('\n');
+    $('error').textContent = '';
+    $('settings').showModal();
+  };
+  $('save').onclick = () => {
+    const list = $('phrases').value.split('\n').map(t => t.trim()).filter(Boolean);
+    if (list.length > 20 || list.some(t => t.length < 3 || t.length > 80)) {
+      $('error').textContent = 'Enter up to 20 terms with 3–80 characters each.';
+      return;
+    }
+    terms = list;
+    $('terms').querySelector('span').textContent = 'Private terms' + (terms.length ? ' (' + terms.length + ')' : '');
+    $('settings').close();
+    update();
+  };
+  $('settings').onclose = () => { $('phrases').value = ''; };
+  $('privacy').onclick = () => $('about').showModal();
+  document.querySelectorAll('.cancel').forEach(b => b.onclick = () => b.closest('dialog').close());
+  $('copy').onclick = async () => {
+    const current = result;
+    if (!current?.output.trim()) return;
+    try {
+      await navigator.clipboard.writeText(current.output);
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents($('preview'));
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      toast('Clipboard unavailable. Copy the selected preview manually.');
+      return;
+    }
+    counters.copies++;
+    counters.values += current.hits.length;
+    for (const hit of current.hits) {
+      if (hit.rank === 3) counters.critical++;
+      counters.categories.set(hit.label, (counters.categories.get(hit.label) || 0) + 1);
+    }
+    report();
+    toast('Preview copied to clipboard');
+  };
+  function report() {
+    for (const id of ['copies','values','critical']) $(id).textContent = counters[id];
+    $('bars').replaceChildren();
+    const entries = [...counters.categories].sort((a,b) => b[1]-a[1]);
+    for (const [key, value] of entries) {
+      const row = el('div','row'), bar = el('progress');
+      bar.max = entries[0][1];
+      bar.value = value;
+      bar.setAttribute('aria-label', key);
+      row.append(el('div','category',key),bar,String(value));
+      $('bars').append(row);
+    }
+    if (!entries.length) $('bars').append(el('div','empty','Copy a preview with matches to see the breakdown.'));
+  }
+  $('reset').onclick = () => {
+    counters.copies = counters.values = counters.critical = 0;
+    counters.categories.clear();
+    report();
+  };
+  function showStats(show) {
+    $('workspace').hidden = show;
+    $('session').hidden = !show;
+    $('review').setAttribute('aria-pressed', String(!show));
+    $('stats').setAttribute('aria-pressed', String(show));
+    if (show) report();
+    else sync();
+  }
+  $('review').onclick = () => showStats(false);
+  $('stats').onclick = () => showStats(true);
+  load('support');
+})();
+</script>
+</body>
+</html>

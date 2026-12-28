@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>PromptShield · Local privacy workspace</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><div class="wrap top">
+    <div class="brand"><svg viewBox="0 0 36 40" aria-hidden="true"><path fill="#3156e7" d="M18 0 35 6v12q0 13-17 22Q1 31 1 18V6Z"/><path fill="white" d="M8 12 18 8l10 4v5L18 13 8 17zm0 8 10-4 10 4-2 5-8-4-8 4zm6 7 4-2 4 2-4 4z"/></svg>PromptShield</div>
+    <nav><button id="review" aria-pressed="true"><i data-icon="panels"></i>Workspace</button><button id="stats" aria-pressed="false"><i data-icon="chart"></i>Session report</button></nav>
+    <button id="privacy" class="quiet"><span class="pulse"></span>On device<i data-icon="info"></i></button>
+  </div></header>
+  <main class="wrap">
+    <section id="workspace">
+      <div class="intro">
+        <div><h1>Prompt review</h1><p>Check sensitive details before sharing with AI.</p></div>
+        <div class="actions">
+          <button id="terms" class="btn"><i data-icon="sliders"></i><span>Private terms</span></button>
+          <div class="select"><i data-icon="file"></i><select aria-label="Load a synthetic example" id="samples">
+            <option value="" disabled selected>Try example</option><option value="support">Support ticket</option><option value="debug">Debug log</option><option value="identity">KYC review</option>
+            <option value="documents">ID documents</option><option value="banking">Bank details</option><option value="clean">Clean draft</option>
+          </select><i data-icon="down"></i></div>
+        </div>
+      </div>
+      <div class="editors">
+        <article class="card original">
+          <div class="bar"><h2><i data-icon="edit"></i>Original prompt</h2><button class="quiet" id="clear"><i data-icon="trash"></i>Clear</button></div>
+          <div class="editor">
+            <div id="underlay" class="text" aria-hidden="true"></div>
+            <textarea id="draft" class="text" placeholder="Paste or type a prompt here…" aria-label="Original prompt" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" translate="no"></textarea>
+          </div>
+          <div class="base"><span id="sampleFlag" class="example">Synthetic example</span><span id="length"></span></div>
+        </article>
+        <span class="transfer"><i data-icon="arrow"></i></span>
+        <article class="card preview">
+          <div class="bar"><h2><i data-icon="shield"></i>Redacted preview</h2><span class="live"><span class="pulse"></span>Live</span></div>
+          <div class="editor"><div id="preview" class="text" tabindex="0" role="region" aria-label="Redacted preview" translate="no"></div></div>
+          <div class="base"><span id="masked"></span><button id="copy" class="btn primary"><i data-icon="copy"></i><span>Copy redacted</span></button></div>
+        </article>
+      </div>
+      <article class="card report">
+        <div class="bar"><h2><i data-icon="scan"></i>Findings <span id="count"></span></h2><span id="risk" aria-live="polite"></span></div>
+        <div id="findings"></div>
+        <button id="more" class="quiet" hidden>Show more</button>
+      </article>
+    </section>
+    <section id="session" hidden>
+      <div class="intro"><div><h1>Session report</h1><p>Counts successful copies in this workspace, including examples.</p></div><button class="btn" id="reset">Reset counters</button></div>
+      <div class="metrics">
+        <article class="card">Prompts copied<strong id="copies">0</strong></article>
+        <article class="card">Values masked<strong id="values">0</strong></article>
+        <article class="card">Critical matches<strong id="critical">0</strong></article>
+      </div>
+      <article class="card report"><div class="bar"><h2><i data-icon="chart"></i>Matches by category</h2></div><div id="bars"></div></article>
+      <p class="note">This tab keeps aggregate counts in memory. Reloading it clears the counters and private terms.</p>
+    </section>
+    <footer><i data-icon="lock"></i>Local processing only <span>·</span> Pattern checks can miss sensitive details. Review the output before sharing.</footer>
+  </main>
+  <dialog id="settings">
+    <h2>Private terms</h2><p>Add project names or other phrases to mask. Use one per line, up to 20. Matching ignores case and includes partial words.</p>
+    <textarea id="phrases" aria-label="Private terms" placeholder="Project Juniper" autocomplete="off" spellcheck="false" translate="no"></textarea>
+    <p id="error" role="alert"></p><p>Applies only to this workspace tab until reload.</p>
+    <div class="actions"><button class="btn cancel">Cancel</button><button class="btn primary" id="save">Apply terms</button></div>
+  </dialog>
+  <dialog id="about">
+    <h2>What stays on this device?</h2>
+    <p>This workspace scans text locally. It has no server, analytics service or saved prompt history. Copying puts the preview on your system clipboard, which may sync across devices.</p>
+    <p>Draft here first. A chat site can read anything typed directly into its editor, even before you press Send. The optional extension warning covers only recognized editors and actions.</p>
+    <p>Keep labels like “Passport”, “DL”, “Voter ID” and “Birth certificate no.” next to the number. Labels help the scanner recognize unusual formats. Try the ID documents and Bank details examples.</p>
+    <p>Risk reflects the most severe match. These patterns cannot verify identities or guarantee that the result is anonymous. Files and images are outside this scan.</p>
+    <div class="actions"><button class="btn primary cancel">Got it</button></div>
+  </dialog>
+  <dialog id="replace"><h2>Replace your draft?</h2><p>The current text will be cleared from the editor.</p><div class="actions"><button class="btn cancel">Keep draft</button><button class="btn primary" id="confirm">Replace</button></div></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script src="engine.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

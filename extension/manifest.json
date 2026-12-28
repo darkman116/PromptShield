@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "PromptShield",
+  "version": "1.1.0",
+  "icons": {
+    "16": "shield16.png",
+    "32": "shield32.png",
+    "48": "shield48.png",
+    "128": "shield128.png"
+  },
+  "description": "Review and redact prompts on-device. Warns before common chat send actions on supported sites.",
+  "action": { "default_title": "Open PromptShield workspace" },
+  "background": { "service_worker": "open.js" },
+  "content_scripts": [{
+    "matches": ["https://chatgpt.com/*", "https://claude.ai/*", "https://gemini.google.com/*"],
+    "js": ["engine.js", "guard.js"],
+    "run_at": "document_start"
+  }],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none';"
+  }
+}
